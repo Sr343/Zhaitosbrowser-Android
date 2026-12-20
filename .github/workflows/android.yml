@@ -24,18 +24,26 @@ jobs:
         run: |
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?No se encontro el Android SDK}}"
           manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
-          if [[ -f "$sdk/platforms/android-37.0/android.jar" && -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
-            echo 'Android SDK 37.0 y Build Tools 36.0.0 ya estan instalados.'
-          else
-            "$manager" --sdk_root="$sdk" --install 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [[ ! -f "$sdk/platforms/android-37.2/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
+            if [[ ! -x "$manager" ]]; then
+              echo "::error::No se encontro sdkmanager en $manager"
+              exit 1
+            fi
+            "$manager" --sdk_root="$sdk" --install 'platforms;android-37.2' 'build-tools;36.0.0'
           fi
+          test -f "$sdk/platforms/android-37.2/android.jar"
+          test -x "$sdk/build-tools/36.0.0/aapt2"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.4.1'
+          gradle-version: '9.6.0'
       - name: Pruebas de direcciones
         run: bash tests/check.sh
+      - name: Comprobar requisitos de dependencias
+        run: gradle --no-daemon :app:checkDebugAarMetadata
       - name: Compilar APK de prueba
-        run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Analisis estatico Android
+        run: gradle --no-daemon :app:lintDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Zhaitos-Mobile-APK-debug
