@@ -8,3 +8,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Zhaitos-Mobile"
 include(":app")
+
