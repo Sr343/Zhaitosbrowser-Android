@@ -1,6 +1,6 @@
 name: Compilar Zhaitos Android
 
-on:
+'on':
   workflow_dispatch:
   push:
     branches: [main]
@@ -13,37 +13,29 @@ jobs:
   debug:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Preparar Android SDK
         shell: bash
         run: |
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?No se encontro el Android SDK}}"
           manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
-
-          if [[ -f "$sdk/platforms/android-36/android.jar" && -x "$sdk/build-tools/35.0.0/aapt2" ]]; then
-            echo "Android SDK 36 y Build Tools 35.0.0 ya estan instalados."
+          if [[ -f "$sdk/platforms/android-37.0/android.jar" && -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
+            echo 'Android SDK 37.0 y Build Tools 36.0.0 ya estan instalados.'
           else
-            "$manager" --sdk_root="$sdk" --install 'platforms;android-36' 'build-tools;35.0.0'
+            "$manager" --sdk_root="$sdk" --install 'platforms;android-37.0' 'build-tools;36.0.0'
           fi
-
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
-
+          gradle-version: '9.4.1'
       - name: Pruebas de direcciones
         run: bash tests/check.sh
-
       - name: Compilar APK de prueba
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
-
       - uses: actions/upload-artifact@v4
         with:
           name: Zhaitos-Mobile-APK-debug
