@@ -1,11 +1,15 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
 android {
     namespace = "com.zhaitos.mobile"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
     defaultConfig {
         applicationId = "com.zhaitos.mobile"
         minSdk = 28
@@ -20,7 +24,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-kotlin { jvmToolchain(17) }
+
 dependencies {
     implementation("org.mozilla.geckoview:geckoview:162.0.20261214154921")
     implementation("androidx.activity:activity-compose:1.10.1")
