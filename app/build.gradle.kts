@@ -7,7 +7,7 @@ android {
     namespace = "com.zhaitos.mobile"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 0
+            minorApiLevel = 2
         }
     }
     defaultConfig {
